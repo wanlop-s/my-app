@@ -1,17 +1,22 @@
 const express = require('express')
+const helmet = require('helmet')
 const cors = require('cors')
 const authRoutes = require('./routes/auth.routes')
 const authenticateToken = require('./middlewares/auth.middleware')
 
 const app = express()
-app.use(cors())
-app.use(express.json())
+const cookieParser = require('cookie-parser')
+const CLIENT_URL = process.env.CLIENT_URL
 
+app.use(cors({
+    origin: CLIENT_URL, // Allow requests from this origin
+    credentials: true   // Allow cookies to be sent
+}))
+app.use(express.json())
+app.use(helmet())
+app.use(cookieParser())
 app.use('/api/auth', authRoutes)
 
-app.get('/protected', authenticateToken, (req, res) => {
-    res.json({ message: 'This is a protected route', user: req.user })
-})
 
-const PORT = process.env.PORT || 5100
+const PORT = process.env.PORT
 app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`))
